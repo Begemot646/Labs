@@ -1,0 +1,91 @@
+event_time	command_type	argument
+2026-11-18 13:52:47.171374	Query	CREATE TABLE sales_unnormalized_5 (\n    order_id        INT,\n    order_date      DATE,\n    customer_id     INT,\n    customer_name   VARCHAR(100),\n    product_id      INT,\n    product_name    VARCHAR(100),\n    price           DECIMAL(10,2),\n    class_id        INT,\n    class_name      VARCHAR(100),\n    quantity        INT\n)
+2026-11-18 13:52:47.239391	Query	INSERT INTO sales_unnormalized_5 VALUES\n(1, '2026-11-01', 101, 'Иванов Иван',   201, 'Монитор',   15000.00, 10, 'Электроника', 2),\n(1, '2026-11-01', 101, 'Иванов Иван',   202, 'Клавиатура', 2000.00, 10, 'Электроника', 1),\n(2, '2026-11-02', 102, 'Петрова Мария', 203, 'Мышь',       1000.00, 10, 'Электроника', 3),\n(3, '2026-11-03', 101, 'Иванов Иван',   205, 'Колонки',    2500.00, 10, 'Электроника', 2),\n(4, '2026-11-04', 103, 'Сидоров Алексей', 202, 'Клавиатура', 2000.00, 10, 'Электроника', 5),\n(5, '2026-11-05', 102, 'Петрова Мария', 201, 'Монитор',   15000.00, 10, 'Электроника', 1),\n(6, '2026-11-06', 103, 'Сидоров Алексей', 204, 'Наушники', 3500.00, 10, 'Электроника', 2),\n(7, '2026-11-07', 104, 'Кузнецова Ольга', 206, 'Стол',      5000.00, 20, 'Мебель',      1),\n(8, '2026-11-08', 104, 'Кузнецова Ольга', 207, 'Стул',      1500.00, 20, 'Мебель',      4)
+2026-11-18 13:52:48.101169	Query	SELECT * FROM sales_unnormalized_5
+2026-11-18 13:53:08.800480	Query	UPDATE sales_unnormalized_5 SET class_name = 'Электроника (обновлено)' WHERE order_id = 1 AND product_id = 201
+2026-11-18 13:53:09.818170	Query	SELECT * FROM sales_unnormalized_5 WHERE class_id = 10
+2026-11-18 13:53:34.227401	Query	DELETE FROM sales_unnormalized_5
+2026-11-18 13:53:35.099430	Query	INSERT INTO sales_unnormalized_5 VALUES\n(1, '2026-11-01', 101, 'Иванов Иван',   201, 'Монитор',   15000.00, 10, 'Электроника', 2),\n(1, '2026-11-01', 101, 'Иванов Иван',   202, 'Клавиатура', 2000.00, 10, 'Электроника', 1),\n(2, '2026-11-02', 102, 'Петрова Мария', 203, 'Мышь',       1000.00, 10, 'Электроника', 3),\n(3, '2026-11-03', 101, 'Иванов Иван',   205, 'Колонки',    2500.00, 10, 'Электроника', 2),\n(4, '2026-11-04', 103, 'Сидоров Алексей', 202, 'Клавиатура', 2000.00, 10, 'Электроника', 5),\n(5, '2026-11-05', 102, 'Петрова Мария', 201, 'Монитор',   15000.00, 10, 'Электроника', 1),\n(6, '2026-11-06', 103, 'Сидоров Алексей', 204, 'Наушники', 3500.00, 10, 'Электроника', 2),\n(7, '2026-11-07', 104, 'Кузнецова Ольга', 206, 'Стол',      5000.00, 20, 'Мебель',      1),\n(8, '2026-11-08', 104, 'Кузнецова Ольга', 207, 'Стул',      1500.00, 20, 'Мебель',      4)
+2026-11-18 13:53:40.781421	Query	CREATE TABLE customers (\n    customer_id INT PRIMARY KEY,\n    customer_name VARCHAR(100) NOT NULL\n) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci
+2026-11-18 13:53:40.808841	Query	CREATE TABLE product_classes (\n    class_id INT PRIMARY KEY,\n    class_name VARCHAR(100) NOT NULL\n) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci
+2026-11-18 13:53:40.841834	Query	CREATE TABLE products (\n    product_id INT PRIMARY KEY,\n    product_name VARCHAR(100) NOT NULL,\n    price DECIMAL(10,2) NOT NULL,\n    class_id INT NOT NULL,\n    FOREIGN KEY (class_id) REFERENCES product_classes(class_id)\n) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci
+2026-11-18 13:53:40.886126	Query	CREATE TABLE orders (\n    order_id INT PRIMARY KEY,\n    order_date DATE NOT NULL,\n    customer_id INT NOT NULL,\n    FOREIGN KEY (customer_id) REFERENCES customers(customer_id)\n) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci
+2026-11-18 13:53:41.650973	Query	CREATE TABLE order_items (\n    order_id INT NOT NULL,\n    product_id INT NOT NULL,\n    quantity INT NOT NULL,\n    PRIMARY KEY (order_id, product_id),\n    FOREIGN KEY (order_id) REFERENCES orders(order_id),\n    FOREIGN KEY (product_id) REFERENCES products(product_id)\n) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci
+2026-11-18 13:53:46.452854	Query	INSERT INTO customers (customer_id, customer_name)\nSELECT DISTINCT customer_id, customer_name FROM sales_unnormalized_5
+2026-11-18 13:53:46.460329	Query	INSERT INTO product_classes (class_id, class_name)\nSELECT DISTINCT class_id, class_name FROM sales_unnormalized_5
+2026-11-18 13:53:46.466370	Query	INSERT INTO products (product_id, product_name, price, class_id)\nSELECT DISTINCT product_id, product_name, price, class_id FROM sales_unnormalized_5
+2026-11-18 13:53:46.474194	Query	INSERT INTO orders (order_id, order_date, customer_id)\nSELECT DISTINCT order_id, order_date, customer_id FROM sales_unnormalized_5
+2026-11-18 13:53:47.316261	Query	INSERT INTO order_items (order_id, product_id, quantity)\nSELECT order_id, product_id, quantity FROM sales_unnormalized_5
+2026-11-18 13:54:07.970667	Query	SELECT COUNT(*) AS total_orders FROM orders
+2026-11-18 13:54:07.971522	Query	SELECT COUNT(*) AS total_customers FROM customers
+2026-11-18 13:54:07.973036	Query	SELECT COUNT(*) AS total_products FROM products
+2026-11-18 13:54:07.974042	Query	SELECT COUNT(*) AS total_classes FROM product_classes
+2026-11-18 13:54:07.975833	Query	SELECT SUM(price * quantity) AS total_before FROM sales_unnormalized_5
+2026-11-18 13:54:08.816554	Query	SELECT SUM(p.price * oi.quantity) AS total_after\nFROM order_items oi\nJOIN products p ON oi.product_id = p.product_id
+2026-11-18 13:54:14.213247	Query	SELECT c.customer_name, SUM(p.price * oi.quantity) AS total_spent\nFROM customers c\nJOIN orders o ON c.customer_id = o.customer_id\nJOIN order_items oi ON o.order_id = oi.order_id\nJOIN products p ON oi.product_id = p.product_id\nGROUP BY c.customer_name
+2026-11-18 13:54:42.078389	Query	/*!40100 SET @@SQL_MODE='' */
+2026-11-18 13:54:42.078649	Query	/*!40103 SET TIME_ZONE='+00:00' */
+2026-11-18 13:54:42.078945	Query	/*!80000 SET SESSION information_schema_stats_expiry=0 */
+2026-11-18 13:54:42.083639	Query	SELECT LOGFILE_GROUP_NAME, FILE_NAME, TOTAL_EXTENTS, INITIAL_SIZE, ENGINE, EXTRA FROM INFORMATION_SCHEMA.FILES WHERE ENGINE = 'ndbcluster' AND FILE_TYPE = 'UNDO LOG' AND FILE_NAME IS NOT NULL AND LOGFILE_GROUP_NAME IS NOT NULL AND LOGFILE_GROUP_NAME IN (SELECT DISTINCT LOGFILE_GROUP_NAME FROM INFORMATION_SCHEMA.FILES WHERE ENGINE = 'ndbcluster' AND FILE_TYPE = 'DATAFILE' AND TABLESPACE_NAME IN (SELECT DISTINCT TABLESPACE_NAME FROM INFORMATION_SCHEMA.PARTITIONS WHERE TABLE_SCHEMA IN ('sales_norm'))) GROUP BY LOGFILE_GROUP_NAME, FILE_NAME, ENGINE, TOTAL_EXTENTS, INITIAL_SIZE ORDER BY LOGFILE_GROUP_NAME
+2026-11-18 13:54:42.086505	Query	SELECT DISTINCT TABLESPACE_NAME, FILE_NAME, LOGFILE_GROUP_NAME, EXTENT_SIZE, INITIAL_SIZE, ENGINE FROM INFORMATION_SCHEMA.FILES WHERE FILE_TYPE = 'DATAFILE' AND TABLESPACE_NAME IN (SELECT DISTINCT TABLESPACE_NAME FROM INFORMATION_SCHEMA.PARTITIONS WHERE TABLE_SCHEMA IN ('sales_norm')) ORDER BY TABLESPACE_NAME, LOGFILE_GROUP_NAME
+2026-11-18 13:54:42.089642	Query	show tables
+2026-11-18 13:54:42.090658	Query	show table status like 'customers'
+2026-11-18 13:54:42.091777	Query	show create table `customers`
+2026-11-18 13:54:42.092236	Query	show fields from `customers`
+2026-11-18 13:54:42.093157	Query	show fields from `customers`
+2026-11-18 13:54:42.093792	Query	SELECT /*!40001 SQL_NO_CACHE */ * FROM `customers`
+2026-11-18 13:54:42.094211	Query	use `sales_norm`
+2026-11-18 13:54:42.094452	Query	select @@collation_database
+2026-11-18 13:54:42.096632	Query	SELECT COLUMN_NAME,                       JSON_EXTRACT(HISTOGRAM, '$."number-of-buckets-specified"')                FROM information_schema.COLUMN_STATISTICS                WHERE SCHEMA_NAME = 'sales_norm' AND TABLE_NAME = 'customers'
+2026-11-18 13:54:42.097600	Query	show table status like 'my\\_actions'
+2026-11-18 13:54:42.099243	Query	show create table `my_actions`
+2026-11-18 13:54:42.101818	Query	use `sales_norm`
+2026-11-18 13:54:42.101966	Query	select @@collation_database
+2026-11-18 13:54:42.103244	Query	SELECT COLUMN_NAME,                       JSON_EXTRACT(HISTOGRAM, '$."number-of-buckets-specified"')                FROM information_schema.COLUMN_STATISTICS                WHERE SCHEMA_NAME = 'sales_norm' AND TABLE_NAME = 'my_actions'
+2026-11-18 13:54:42.103775	Query	show table status like 'order\\_items'
+2026-11-18 13:54:42.105394	Query	show create table `order_items`
+2026-11-18 13:54:42.106019	Query	show fields from `order_items`
+2026-11-18 13:54:42.107041	Query	show fields from `order_items`
+2026-11-18 13:54:42.107791	Query	SELECT /*!40001 SQL_NO_CACHE */ * FROM `order_items`
+2026-11-18 13:54:42.108208	Query	use `sales_norm`
+2026-11-18 13:54:42.108511	Query	select @@collation_database
+2026-11-18 13:54:42.109793	Query	SELECT COLUMN_NAME,                       JSON_EXTRACT(HISTOGRAM, '$."number-of-buckets-specified"')                FROM information_schema.COLUMN_STATISTICS                WHERE SCHEMA_NAME = 'sales_norm' AND TABLE_NAME = 'order_items'
+2026-11-18 13:54:42.110379	Query	show table status like 'orders'
+2026-11-18 13:54:42.112021	Query	show create table `orders`
+2026-11-18 13:54:42.112503	Query	show fields from `orders`
+2026-11-18 13:54:42.113383	Query	show fields from `orders`
+2026-11-18 13:54:42.114080	Query	SELECT /*!40001 SQL_NO_CACHE */ * FROM `orders`
+2026-11-18 13:54:42.114570	Query	use `sales_norm`
+2026-11-18 13:54:42.114724	Query	select @@collation_database
+2026-11-18 13:54:42.116108	Query	SELECT COLUMN_NAME,                       JSON_EXTRACT(HISTOGRAM, '$."number-of-buckets-specified"')                FROM information_schema.COLUMN_STATISTICS                WHERE SCHEMA_NAME = 'sales_norm' AND TABLE_NAME = 'orders'
+2026-11-18 13:54:42.116547	Query	show table status like 'product\\_classes'
+2026-11-18 13:54:42.117939	Query	show create table `product_classes`
+2026-11-18 13:54:42.118560	Query	show fields from `product_classes`
+2026-11-18 13:54:42.119932	Query	show fields from `product_classes`
+2026-11-18 13:54:42.120789	Query	SELECT /*!40001 SQL_NO_CACHE */ * FROM `product_classes`
+2026-11-18 13:54:42.121132	Query	use `sales_norm`
+2026-11-18 13:54:42.121392	Query	select @@collation_database
+2026-11-18 13:54:42.123191	Query	SELECT COLUMN_NAME,                       JSON_EXTRACT(HISTOGRAM, '$."number-of-buckets-specified"')                FROM information_schema.COLUMN_STATISTICS                WHERE SCHEMA_NAME = 'sales_norm' AND TABLE_NAME = 'product_classes'
+2026-11-18 13:54:42.123833	Query	show table status like 'products'
+2026-11-18 13:54:42.125486	Query	show create table `products`
+2026-11-18 13:54:42.126106	Query	show fields from `products`
+2026-11-18 13:54:42.127550	Query	show fields from `products`
+2026-11-18 13:54:42.128618	Query	SELECT /*!40001 SQL_NO_CACHE */ * FROM `products`
+2026-11-18 13:54:42.129084	Query	use `sales_norm`
+2026-11-18 13:54:42.129402	Query	select @@collation_database
+2026-11-18 13:54:42.131062	Query	SELECT COLUMN_NAME,                       JSON_EXTRACT(HISTOGRAM, '$."number-of-buckets-specified"')                FROM information_schema.COLUMN_STATISTICS                WHERE SCHEMA_NAME = 'sales_norm' AND TABLE_NAME = 'products'
+2026-11-18 13:54:42.131690	Query	show table status like 'sales\\_unnormalized\\_5'
+2026-11-18 13:54:42.133340	Query	show create table `sales_unnormalized_5`
+2026-11-18 13:54:42.133935	Query	show fields from `sales_unnormalized_5`
+2026-11-18 13:54:42.135058	Query	show fields from `sales_unnormalized_5`
+2026-11-18 13:54:42.135936	Query	SELECT /*!40001 SQL_NO_CACHE */ * FROM `sales_unnormalized_5`
+2026-11-18 13:54:42.136575	Query	use `sales_norm`
+2026-11-18 13:54:42.136787	Query	select @@collation_database
+2026-11-18 13:54:42.138475	Query	SELECT COLUMN_NAME,                       JSON_EXTRACT(HISTOGRAM, '$."number-of-buckets-specified"')                FROM information_schema.COLUMN_STATISTICS                WHERE SCHEMA_NAME = 'sales_norm' AND TABLE_NAME = 'sales_unnormalized_5'
+2026-11-18 13:54:42.139220	Query	show tables
+2026-11-18 13:54:42.141265	Query	SELECT CHECK_OPTION, DEFINER, SECURITY_TYPE,        CHARACTER_SET_CLIENT, COLLATION_CONNECTION FROM information_schema.views WHERE table_name='my_actions' AND table_schema='sales_norm'
+2026-11-18 13:55:00.667545	Query	select @@version_comment limit 1
+2026-11-18 13:55:04.787357	Query	show databases
+2026-11-18 13:55:04.791579	Query	show tables
+2026-11-18 13:55:29.840479	Query	select @@version_comment limit 1
+2026-11-18 13:55:29.840764	Query	SELECT * FROM sales_norm.my_actions ORDER BY event_time

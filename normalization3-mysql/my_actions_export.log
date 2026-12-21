@@ -1,0 +1,80 @@
+event_time	command_type	argument
+2026-11-18 12:33:58.531634	Query	CREATE TABLE sales_unnormalized_3 (\n    employee_id     INT,\n    employee_name   VARCHAR(100),\n    month           VARCHAR(20),\n    sales_amount    DECIMAL(10,2),\n    department_id   INT,\n    department_name VARCHAR(100)\n)
+2026-11-18 12:33:58.572627	Query	INSERT INTO sales_unnormalized_3 VALUES\n(1, 'Иванов Иван',     'Январь',  50000.00, 101, 'Отдел реализации'),\n(1, 'Иванов Иван',     'Февраль', 55000.00, 101, 'Отдел реализации'),\n(2, 'Петрова Мария',   'Январь',  40000.00, 102, 'Отдел развития'),\n(2, 'Петрова Мария',   'Февраль', 42000.00, 102, 'Отдел развития'),\n(3, 'Сидоров Алексей', 'Январь',  60000.00, 101, 'Отдел реализации'),\n(3, 'Сидоров Алексей', 'Февраль', 62000.00, 101, 'Отдел реализации'),\n(4, 'Кузнецова Ольга', 'Январь',  30000.00, 103, 'Отдел экспорта'),\n(4, 'Кузнецова Ольга', 'Февраль', 31000.00, 103, 'Отдел экспорта')
+2026-11-18 12:33:59.437163	Query	SELECT * FROM sales_unnormalized_3
+2026-11-18 12:34:27.815904	Query	UPDATE sales_unnormalized_3 SET department_name = 'Отдел реализации (новый)' WHERE employee_id = 1 AND month = 'Январь'
+2026-11-18 12:34:28.612057	Query	SELECT * FROM sales_unnormalized_3 WHERE employee_id = 1
+2026-11-18 12:34:42.203357	Query	DELETE FROM sales_unnormalized_3
+2026-11-18 12:34:42.974068	Query	INSERT INTO sales_unnormalized_3 VALUES\n(1, 'Иванов Иван',     'Январь',  50000.00, 101, 'Отдел реализации'),\n(1, 'Иванов Иван',     'Февраль', 55000.00, 101, 'Отдел реализации'),\n(2, 'Петрова Мария',   'Январь',  40000.00, 102, 'Отдел развития'),\n(2, 'Петрова Мария',   'Февраль', 42000.00, 102, 'Отдел развития'),\n(3, 'Сидоров Алексей', 'Январь',  60000.00, 101, 'Отдел реализации'),\n(3, 'Сидоров Алексей', 'Февраль', 62000.00, 101, 'Отдел реализации'),\n(4, 'Кузнецова Ольга', 'Январь',  30000.00, 103, 'Отдел экспорта'),\n(4, 'Кузнецова Ольга', 'Февраль', 31000.00, 103, 'Отдел экспорта')
+2026-11-18 12:34:48.380057	Query	CREATE TABLE employees (\n    employee_id INT PRIMARY KEY,\n    employee_name VARCHAR(100) NOT NULL\n) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci
+2026-11-18 12:34:48.438698	Query	CREATE TABLE departments (\n    department_id INT PRIMARY KEY,\n    department_name VARCHAR(100) NOT NULL\n) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci
+2026-11-18 12:34:48.496412	Query	CREATE TABLE employee_departments (\n    employee_id INT NOT NULL,\n    department_id INT NOT NULL,\n    PRIMARY KEY (employee_id, department_id),\n    FOREIGN KEY (employee_id) REFERENCES employees(employee_id),\n    FOREIGN KEY (department_id) REFERENCES departments(department_id)\n) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci
+2026-11-18 12:34:49.229584	Query	CREATE TABLE sales (\n    employee_id INT NOT NULL,\n    month VARCHAR(20) NOT NULL,\n    sales_amount DECIMAL(10,2) NOT NULL,\n    PRIMARY KEY (employee_id, month),\n    FOREIGN KEY (employee_id) REFERENCES employees(employee_id)\n) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci
+2026-11-18 12:34:53.491170	Query	INSERT INTO employees (employee_id, employee_name)\nSELECT DISTINCT employee_id, employee_name FROM sales_unnormalized_3
+2026-11-18 12:34:53.526329	Query	INSERT INTO departments (department_id, department_name)\nSELECT DISTINCT department_id, department_name FROM sales_unnormalized_3
+2026-11-18 12:34:53.533711	Query	INSERT INTO employee_departments (employee_id, department_id)\nSELECT DISTINCT employee_id, department_id FROM sales_unnormalized_3
+2026-11-18 12:34:54.242419	Query	INSERT INTO sales (employee_id, month, sales_amount)\nSELECT employee_id, month, sales_amount FROM sales_unnormalized_3
+2026-11-18 12:35:11.828184	Query	SELECT COUNT(*) AS total_employees FROM employees
+2026-11-18 12:35:11.830532	Query	SELECT COUNT(*) AS total_departments FROM departments
+2026-11-18 12:35:11.832383	Query	SELECT COUNT(*) AS total_sales FROM sales
+2026-11-18 12:35:11.834594	Query	SELECT SUM(sales_amount) AS total_before FROM sales_unnormalized_3
+2026-11-18 12:35:12.939808	Query	SELECT SUM(sales_amount) AS total_after FROM sales
+2026-11-18 12:35:19.369742	Query	SELECT e.employee_name, SUM(s.sales_amount) AS total_sales\nFROM employees e\nJOIN sales s ON e.employee_id = s.employee_id\nGROUP BY e.employee_name
+2026-11-18 12:35:50.985041	Query	/*!40100 SET @@SQL_MODE='' */
+2026-11-18 12:35:50.985300	Query	/*!40103 SET TIME_ZONE='+00:00' */
+2026-11-18 12:35:50.985455	Query	/*!80000 SET SESSION information_schema_stats_expiry=0 */
+2026-11-18 12:35:50.990951	Query	SELECT LOGFILE_GROUP_NAME, FILE_NAME, TOTAL_EXTENTS, INITIAL_SIZE, ENGINE, EXTRA FROM INFORMATION_SCHEMA.FILES WHERE ENGINE = 'ndbcluster' AND FILE_TYPE = 'UNDO LOG' AND FILE_NAME IS NOT NULL AND LOGFILE_GROUP_NAME IS NOT NULL AND LOGFILE_GROUP_NAME IN (SELECT DISTINCT LOGFILE_GROUP_NAME FROM INFORMATION_SCHEMA.FILES WHERE ENGINE = 'ndbcluster' AND FILE_TYPE = 'DATAFILE' AND TABLESPACE_NAME IN (SELECT DISTINCT TABLESPACE_NAME FROM INFORMATION_SCHEMA.PARTITIONS WHERE TABLE_SCHEMA IN ('sales_norm'))) GROUP BY LOGFILE_GROUP_NAME, FILE_NAME, ENGINE, TOTAL_EXTENTS, INITIAL_SIZE ORDER BY LOGFILE_GROUP_NAME
+2026-11-18 12:35:50.994000	Query	SELECT DISTINCT TABLESPACE_NAME, FILE_NAME, LOGFILE_GROUP_NAME, EXTENT_SIZE, INITIAL_SIZE, ENGINE FROM INFORMATION_SCHEMA.FILES WHERE FILE_TYPE = 'DATAFILE' AND TABLESPACE_NAME IN (SELECT DISTINCT TABLESPACE_NAME FROM INFORMATION_SCHEMA.PARTITIONS WHERE TABLE_SCHEMA IN ('sales_norm')) ORDER BY TABLESPACE_NAME, LOGFILE_GROUP_NAME
+2026-11-18 12:35:50.997062	Query	show tables
+2026-11-18 12:35:50.997817	Query	show table status like 'departments'
+2026-11-18 12:35:50.998894	Query	show create table `departments`
+2026-11-18 12:35:50.999354	Query	show fields from `departments`
+2026-11-18 12:35:51.000234	Query	show fields from `departments`
+2026-11-18 12:35:51.000823	Query	SELECT /*!40001 SQL_NO_CACHE */ * FROM `departments`
+2026-11-18 12:35:51.001260	Query	use `sales_norm`
+2026-11-18 12:35:51.001515	Query	select @@collation_database
+2026-11-18 12:35:51.003402	Query	SELECT COLUMN_NAME,                       JSON_EXTRACT(HISTOGRAM, '$."number-of-buckets-specified"')                FROM information_schema.COLUMN_STATISTICS                WHERE SCHEMA_NAME = 'sales_norm' AND TABLE_NAME = 'departments'
+2026-11-18 12:35:51.004151	Query	show table status like 'employee\\_departments'
+2026-11-18 12:35:51.006665	Query	show create table `employee_departments`
+2026-11-18 12:35:51.007597	Query	show fields from `employee_departments`
+2026-11-18 12:35:51.008197	Query	show fields from `employee_departments`
+2026-11-18 12:35:51.008839	Query	SELECT /*!40001 SQL_NO_CACHE */ * FROM `employee_departments`
+2026-11-18 12:35:51.009245	Query	use `sales_norm`
+2026-11-18 12:35:51.009387	Query	select @@collation_database
+2026-11-18 12:35:51.010691	Query	SELECT COLUMN_NAME,                       JSON_EXTRACT(HISTOGRAM, '$."number-of-buckets-specified"')                FROM information_schema.COLUMN_STATISTICS                WHERE SCHEMA_NAME = 'sales_norm' AND TABLE_NAME = 'employee_departments'
+2026-11-18 12:35:51.011654	Query	show table status like 'employees'
+2026-11-18 12:35:51.013624	Query	show create table `employees`
+2026-11-18 12:35:51.014433	Query	show fields from `employees`
+2026-11-18 12:35:51.014980	Query	show fields from `employees`
+2026-11-18 12:35:51.015793	Query	SELECT /*!40001 SQL_NO_CACHE */ * FROM `employees`
+2026-11-18 12:35:51.016195	Query	use `sales_norm`
+2026-11-18 12:35:51.016372	Query	select @@collation_database
+2026-11-18 12:35:51.017823	Query	SELECT COLUMN_NAME,                       JSON_EXTRACT(HISTOGRAM, '$."number-of-buckets-specified"')                FROM information_schema.COLUMN_STATISTICS                WHERE SCHEMA_NAME = 'sales_norm' AND TABLE_NAME = 'employees'
+2026-11-18 12:35:51.018196	Query	show table status like 'my\\_actions'
+2026-11-18 12:35:51.019104	Query	show create table `my_actions`
+2026-11-18 12:35:51.021064	Query	use `sales_norm`
+2026-11-18 12:35:51.021152	Query	select @@collation_database
+2026-11-18 12:35:51.022074	Query	SELECT COLUMN_NAME,                       JSON_EXTRACT(HISTOGRAM, '$."number-of-buckets-specified"')                FROM information_schema.COLUMN_STATISTICS                WHERE SCHEMA_NAME = 'sales_norm' AND TABLE_NAME = 'my_actions'
+2026-11-18 12:35:51.022424	Query	show table status like 'sales'
+2026-11-18 12:35:51.023315	Query	show create table `sales`
+2026-11-18 12:35:51.023662	Query	show fields from `sales`
+2026-11-18 12:35:51.024268	Query	show fields from `sales`
+2026-11-18 12:35:51.024785	Query	SELECT /*!40001 SQL_NO_CACHE */ * FROM `sales`
+2026-11-18 12:35:51.025411	Query	use `sales_norm`
+2026-11-18 12:35:51.025670	Query	select @@collation_database
+2026-11-18 12:35:51.026869	Query	SELECT COLUMN_NAME,                       JSON_EXTRACT(HISTOGRAM, '$."number-of-buckets-specified"')                FROM information_schema.COLUMN_STATISTICS                WHERE SCHEMA_NAME = 'sales_norm' AND TABLE_NAME = 'sales'
+2026-11-18 12:35:51.027257	Query	show table status like 'sales\\_unnormalized\\_3'
+2026-11-18 12:35:51.028136	Query	show create table `sales_unnormalized_3`
+2026-11-18 12:35:51.028516	Query	show fields from `sales_unnormalized_3`
+2026-11-18 12:35:51.029197	Query	show fields from `sales_unnormalized_3`
+2026-11-18 12:35:51.029878	Query	SELECT /*!40001 SQL_NO_CACHE */ * FROM `sales_unnormalized_3`
+2026-11-18 12:35:51.030363	Query	use `sales_norm`
+2026-11-18 12:35:51.030613	Query	select @@collation_database
+2026-11-18 12:35:51.032806	Query	SELECT COLUMN_NAME,                       JSON_EXTRACT(HISTOGRAM, '$."number-of-buckets-specified"')                FROM information_schema.COLUMN_STATISTICS                WHERE SCHEMA_NAME = 'sales_norm' AND TABLE_NAME = 'sales_unnormalized_3'
+2026-11-18 12:35:51.033702	Query	show tables
+2026-11-18 12:35:51.037372	Query	SELECT CHECK_OPTION, DEFINER, SECURITY_TYPE,        CHARACTER_SET_CLIENT, COLLATION_CONNECTION FROM information_schema.views WHERE table_name='my_actions' AND table_schema='sales_norm'
+2026-11-18 12:36:29.171904	Query	select @@version_comment limit 1
+2026-11-18 12:36:33.022021	Query	show databases
+2026-11-18 12:36:33.023176	Query	show tables
+2026-11-18 12:36:59.884196	Query	select @@version_comment limit 1
+2026-11-18 12:36:59.884519	Query	SELECT * FROM sales_norm.my_actions ORDER BY event_time

@@ -1,0 +1,7 @@
+event_time	argument
+2026-11-14 13:46:18.290665	show databases
+2026-11-14 13:46:18.291553	show tables
+2026-11-14 13:46:18.295800	SELECT * FROM customers
+2026-11-14 13:46:18.980279	SELECT * FROM customer_summary
+2026-11-14 13:46:36.813169	select @@version_comment limit 1
+2026-11-14 13:46:36.813540	SELECT event_time, argument FROM mysql.general_log WHERE command_type = 'Query' AND argument NOT LIKE 'SET %' AND argument NOT LIKE 'SHOW %' AND argument NOT LIKE 'SELECT @@%' AND argument NOT LIKE 'SELECT DATABASE()%'

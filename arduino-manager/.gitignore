@@ -1,0 +1,6 @@
+/arduino-manager
+/arduino-manager-*
+.env
+.idea/
+.vscode/
+*.iml

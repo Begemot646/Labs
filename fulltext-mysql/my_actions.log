@@ -1,0 +1,2 @@
+2026-11-19T13:03:23.803504Z	   12 Query	EXPLAIN SELECT * FROM articles WHERE body LIKE '%replication%'
+2026-11-19T13:03:23.804007Z	   12 Query	SELECT id, title FROM articles WHERE MATCH(title, body) AGAINST ('+MySQL -replication' IN BOOLEAN MODE)
