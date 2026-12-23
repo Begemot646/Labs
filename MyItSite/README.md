@@ -10,7 +10,7 @@
 
 ## 🌐 Демо сайта
 
-Сайт доступен по адресу: [https://vellinhellin.github.io/MyItSite/index.html](https://vellinhellin.github.io/MyItSite/index.html)
+Сайт доступен по адресу: [https:///index.html)
 
 ## 📱 6 Страниц сайта
 
